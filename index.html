@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#170e17">
 <meta name="robots" content="noindex,nofollow,noarchive,noimageindex,nosnippet">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-a01EIZoB/NrgelEPblDgWzs5IL6MMMhv/0aKm1s1NXQ=' 'sha256-DrOv1AUDN66yUGVy5Hc64m+GAg0pNMQC3dw397L3/gM='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data:; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-SCDhEf7Zo9gDL7m0IG5KW31qLMr+dYq8CBl1wC8wJ8Q=' 'sha256-DrOv1AUDN66yUGVy5Hc64m+GAg0pNMQC3dw397L3/gM='; style-src 'unsafe-inline'; img-src data: blob:; media-src blob:; font-src data:; connect-src 'self'; object-src 'none'; form-action 'none'; base-uri 'none'">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23f67572' d='M32 58C-21 23 14-7 32 15 50-7 85 23 32 58Z'/%3E%3C/svg%3E">
 <title>Для тебя ♡</title>
 <style>
@@ -87,6 +87,7 @@ progress{max-width:82vw;accent-color:#ffd297;width:272px;height:6px;margin-top:2
   const base=location.origin+location.pathname.replace(/index\.html$/,'');
   const ident='ryvwre39qyyvePHMxg_049nDLMSsHaceAAS8J_8ilUk';
   const wrapped='NmNs3DAtk8B-rka6pCOu2kwJ2N3Cpkrdgnp8LPaMmOOs4GFCgemdeQ';
+  const proof='4nlVKnESlsP0zU2DnJkMlM2h9t6_kQ7OBWZ7fUjiHyibDGGCbdGk0CgX_U8-g0Ek0cuShA5dQbSSYbMP';
   const $=s=>document.querySelector(s);
   const bytes=s=>new TextEncoder().encode(s);
   const subtle=globalThis.crypto?.subtle;
@@ -225,6 +226,12 @@ progress{max-width:82vw;accent-color:#ffd297;width:272px;height:6px;margin-top:2
     button('Попробовать ещё раз',()=>location.reload());
   }
   async function view(key,remember){
+    // Authenticate the small header before requesting the full album.
+    try{
+      const data=raw(proof);
+      const header=await subtle.decrypt({name:'AES-GCM',iv:data.subarray(0,12),additionalData:bytes('invitation v1')},key,data.subarray(12));
+      if(make64(header)!==ident)throw Error('wrong invitation');
+    }catch{wrong();return}
     display('Для','тебя','Открываю конверт…');
     const progress=$('#loading');
     progress.hidden=false;
